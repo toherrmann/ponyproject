@@ -1,10 +1,9 @@
 plugins {
     // Apply the java-library plugin for API and implementation separation.
     `java-library`
-    id("io.freefair.lombok") version "8.12.1"
+    `maven-publish`
     id("com.github.ben-manes.versions") version "0.52.0"
     id("com.github.bjornvester.xjc") version "1.8.2"
-    id("maven-publish")
 }
 
 repositories {
@@ -12,14 +11,14 @@ repositories {
 }
 
 dependencies {
-    //implementation(libs.guava)
 
-    implementation("jakarta.xml.bind:jakarta.xml.bind-api:4.0.2")
-    implementation("org.glassfish.jaxb:jaxb-runtime:4.0.5")
+    implementation(libs.jakarta.xml.api)
+    implementation(libs.glassfish.jaxb)
+
+    testRuntimeOnly(libs.junit.engine)
 
     // Testing
     testImplementation(libs.junit.api)
-    testRuntimeOnly(libs.junit.engine)
     testImplementation(libs.junit.launcher)
 }
 
@@ -34,8 +33,9 @@ tasks.named<Test>("test") {
 }
 // Apply a specific Java toolchain to ease working on different environments.
 java {
+    withSourcesJar()
     toolchain {
-        languageVersion = JavaLanguageVersion.of(23)
+        languageVersion.set(JavaLanguageVersion.of(26))
     }
 }
 
@@ -45,6 +45,9 @@ version = "2.3.2"
 publishing {
     publications {
         create<MavenPublication>("mavenJava") {
+            groupId = "$group"   // oder deine eigene Group ID
+            artifactId = "zfbinding"
+            version = "$version"
             from(components["java"])
         }
     }
@@ -52,6 +55,14 @@ publishing {
         maven {
             name = "local"
             url = uri("file://${System.getProperty("user.home")}/.m2/repository")
+        }
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/toherrmann/ponyproject")
+            credentials {
+                username = System.getenv("GITHUB_USERNAME")
+                password = System.getenv("GITHUB_TOKEN")
+            }
         }
     }
 }
